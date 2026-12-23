@@ -3,7 +3,8 @@
 // scope here (unlike theme, which must stay per-session React state). All
 // queries are synchronous — components read on mount/after-submit.
 import { Database } from "bun:sqlite"
-import { mkdirSync } from "node:fs"
+import { createHmac } from "node:crypto"
+import { existsSync, mkdirSync, readFileSync } from "node:fs"
 import { dirname } from "node:path"
 
 export const MSG_MAX = 120
@@ -36,7 +37,6 @@ export type HourlyBucket = {
 }
 
 export type DayGuestbookEntry = {
-  ip: string
   name: string
   message: string
 }
@@ -53,6 +53,39 @@ export function sanitize(input: string, max: number): string {
 }
 
 const isoNow = () => new Date().toISOString().replace(/\.\d+Z$/, "Z")
+
+// Raw addresses are never stored. The `ip` columns hold a keyed hash: the same
+// visitor always gets the same code, so unique counts and the rate limit work,
+// but the database alone cannot be turned back into addresses. The key matters:
+// there are few enough IPv4 addresses to try them all against a plain hash.
+export function ipCode(ip: string, key: string | Buffer): string {
+  return createHmac("sha256", key).update(`visitor-ip:${ip}`).digest("hex").slice(0, 32)
+}
+
+// Older databases hold raw addresses. user_version: 0 = raw, 1 = hashed,
+// 2 = also scrubbed from free pages and the WAL. Two steps, so a crash between
+// them finishes the scrub on the next start and never hashes a row twice.
+function hashStoredIps(db: Database, key: string | Buffer) {
+  const version = () =>
+    db.query<{ user_version: number }, []>("PRAGMA user_version").get()!.user_version
+  if (version() < 1) {
+    db.transaction(() => {
+      for (const table of ["visits", "guestbook"]) {
+        const update = db.prepare(`UPDATE ${table} SET ip = ? WHERE id = ?`)
+        const rows = db
+          .query<{ id: number; ip: string }, []>(`SELECT id, ip FROM ${table}`)
+          .all()
+        for (const row of rows) update.run(ipCode(row.ip, key), row.id)
+      }
+      db.exec("PRAGMA user_version = 1")
+    })()
+  }
+  if (version() < 2) {
+    db.exec("VACUUM")
+    db.exec("PRAGMA user_version = 2")
+    db.query("PRAGMA wal_checkpoint(TRUNCATE)").get()
+  }
+}
 
 // AUTOINCREMENT (not plain rowid) is deliberate: ids are never reused after
 // pruning/moderation deletes, so visitor numbers stay monotonic and stable.
@@ -79,15 +112,20 @@ export function openDb(path: string): Database {
   return db
 }
 
-export function createStore(db: Database, rateLimitMin = RATE_LIMIT_MIN) {
+export function createStore(
+  db: Database,
+  rateLimitMin = RATE_LIMIT_MIN,
+  ipKey: string | Buffer = "local",
+) {
   const rateLimitMs = rateLimitMin * 60_000
+  hashStoredIps(db, ipKey)
 
   const recordVisit = (ip: string): number => {
     const row = db
       .query<{ id: number }, [string, string]>(
         "INSERT INTO visits (ip, created_at) VALUES (?, ?) RETURNING id",
       )
-      .get(ip, isoNow())
+      .get(ipCode(ip, ipKey), isoNow())
     return row!.id
   }
 
@@ -110,13 +148,14 @@ export function createStore(db: Database, rateLimitMin = RATE_LIMIT_MIN) {
     const cleanMessage = sanitize(message, MSG_MAX)
     if (!cleanMessage) return { ok: false, reason: "empty" }
     const cleanName = sanitize(name, NAME_MAX) || "ANONYMOUS"
+    const code = ipCode(ip, ipKey)
 
     const insert = db.transaction((): AddResult => {
       const last = db
         .query<{ created_at: string }, [string]>(
           "SELECT created_at FROM guestbook WHERE ip = ? ORDER BY id DESC LIMIT 1",
         )
-        .get(ip)
+        .get(code)
       if (last) {
         const elapsed = Date.now() - Date.parse(last.created_at)
         if (elapsed < rateLimitMs) {
@@ -132,7 +171,7 @@ export function createStore(db: Database, rateLimitMin = RATE_LIMIT_MIN) {
           `INSERT INTO guestbook (ip, name, message, created_at) VALUES (?, ?, ?, ?)
            RETURNING id, name, message, created_at`,
         )
-        .get(ip, cleanName, cleanMessage, isoNow())!
+        .get(code, cleanName, cleanMessage, isoNow())!
       db.run(
         `DELETE FROM guestbook WHERE id NOT IN
            (SELECT id FROM guestbook ORDER BY id DESC LIMIT ?)`,
@@ -202,7 +241,7 @@ export function createStore(db: Database, rateLimitMin = RATE_LIMIT_MIN) {
   const dayGuestbookEntries = (day: string): DayGuestbookEntry[] =>
     db
       .query<DayGuestbookEntry, [string]>(
-        "SELECT ip, name, message FROM guestbook WHERE date(created_at) = ? ORDER BY id",
+        "SELECT name, message FROM guestbook WHERE date(created_at) = ? ORDER BY id",
       )
       .all(day)
 
@@ -216,8 +255,14 @@ let defaultStore: Store | null = null
 export function getStore(): Store {
   if (!defaultStore) {
     const path = process.env.DB_PATH ?? "data/portfolio.db"
+    // The SSH host key doubles as the hash key: secret, permanent, and kept
+    // away from the database. Rotating it makes returning visitors count as new.
+    // The server cannot start without one; only `bun run local` and unit tests
+    // fall back to the default key.
+    const keyPath = process.env.HOST_KEY_PATH ?? "keys/host_key"
+    const ipKey = existsSync(keyPath) ? readFileSync(keyPath) : undefined
     try {
-      defaultStore = createStore(openDb(path))
+      defaultStore = createStore(openDb(path), RATE_LIMIT_MIN, ipKey)
     } catch (err) {
       // fail loud: a root-owned data dir gives EACCES here (same trap as the
       // volume-mounted host key — the dir must belong to uid 1000)
