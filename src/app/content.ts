@@ -57,13 +57,16 @@ export type ExperienceEntry = {
   company: string
   role: string
   type?: string
-  dates: string
+  // Left out on freelance work, on purpose.
+  dates?: string
   location?: string
   summary?: string
   bullets: string[]
   skills: string[]
 }
 
+// Clients stay anonymous here, as on lrnzo.space: say what the client is, never
+// who, and leave out product names and places that would give it away.
 export const experience: ExperienceEntry[] = [
   {
     company: "Full Scale",
@@ -71,54 +74,10 @@ export const experience: ExperienceEntry[] = [
     type: "Full-time",
     dates: "Jul 2026 — Present",
     location: "Cebu, Philippines · Remote",
-    summary: "Software engineer on distributed client teams.",
+    summary:
+      "I build and fix features across web and API in a production codebase many developers share, with tests, code review and staged releases.",
     bullets: [],
     skills: ["Web Development"],
-  },
-  {
-    company: "Freelance — LGU Consolacion",
-    role: "Full-Stack Developer",
-    type: "Freelance",
-    dates: "Feb 2026 — May 2026",
-    location: "Cebu, Philippines · Remote",
-    summary:
-      "Contracted to build \"ePermits\", a building permit / Certificate of Occupancy e-application system for the Office of the Building Official, LGU Consolacion.",
-    bullets: [
-      "Designed and implemented the application workflow engine — a role-based state machine governing how building permit and Certificate of Occupancy applications move through review, fee assessment, and approval — replacing an earlier ad-hoc department-based process",
-      "Modeled the full approval lifecycle (11 statuses, 12 roles spanning Encoder, Reviewers, Fee Assessor, Approvers, and Releasing Officer) with guarded transitions, reset paths, and rejection/cancellation handling",
-      "Contributed full-stack across the ASP.NET Core (.NET 8)/EF Core backend and the React/TypeScript frontend",
-    ],
-    skills: ["ASP.NET Core", "EF Core", "SQL Server", "SignalR", "React", "TypeScript"],
-  },
-  {
-    company: "AVSR",
-    role: "Full-Stack Developer",
-    type: "Freelance",
-    dates: "Jan 2026 — Apr 2026",
-    location: "Cebu, Philippines · Remote",
-    summary:
-      "Contributed full-stack to a multi-branch appointment/queueing system for Metro Cebu Water District (MCWD), across a NestJS backend and Next.js frontend.",
-    bullets: [
-      "Built backend modules for branch management, slot scheduling, and admin analytics using NestJS, MikroORM, MySQL, and Redis, with cron jobs automating queue/slot processing",
-      "Implemented role-based access control (CASL abilities) with custom guards and decorators to secure admin operations",
-      "Developed admin dashboard views (queue management, analytics, slot management, reports) in Next.js/React, plus public flows like service hub selection and login",
-      "Built QR-code ticket generation for queue slots with exportable image downloads",
-    ],
-    skills: ["NestJS", "MikroORM", "MySQL", "Redis", "Next.js", "TanStack Query", "Zustand"],
-  },
-  {
-    company: "SKLoud",
-    role: "Full-Stack Developer",
-    dates: "Jun 2025 — May 2026",
-    location: "Metro Cebu · Remote",
-    summary:
-      "Worked with the SKLOUD team to maintain and develop core features of their main application — used by SK youth and administrators for organizational management and communication.",
-    bullets: [
-      "Participated in monthly planning sessions and contributed to the system design of new features",
-      "Implemented usability and performance improvements across the Nuxt frontend and Laravel backend",
-      "Balanced feature development with bug fixing, keeping the application stable while it evolved to meet user needs",
-    ],
-    skills: ["Nuxt", "Laravel", "MySQL"],
   },
   {
     company: "Full Scale",
@@ -126,30 +85,66 @@ export const experience: ExperienceEntry[] = [
     type: "Internship",
     dates: "Aug 2025 — Feb 2026",
     location: "Metro Cebu · Remote",
-    summary:
-      "Developed and maintained a production-grade internal web application for managing billing and rate systems.",
+    summary: "Seven months as an intern before joining as an engineer.",
     bullets: [
-      "Worked full-stack across a Blazor frontend and ASP.NET backend services",
-      "Assisted in deploying and managing application environments on Microsoft Azure, supporting CI/CD workflows and production operations",
-      "Collaborated with cross-functional teams in an Agile environment — daily scrums, task management in Jira",
+      "Worked full-stack on features and fixes",
+      "Worked in an Agile team, with daily scrums and code review",
     ],
-    skills: ["Blazor", "ASP.NET", "Azure", "CI/CD", "Jira"],
+    skills: ["Web Development"],
   },
   {
-    company: "AVSR",
+    company: "Local government",
+    role: "Full-Stack Developer",
+    type: "Freelance",
+    location: "Remote",
+    summary:
+      "I redesigned the approval workflow behind a local government's building permits. Each step opens for one role, and every move is on record.",
+    bullets: [
+      "Turned a department-based review into one table of allowed moves, which the API checks on every action",
+      "Added accounts with several roles, so one person can cover several steps without several logins",
+      "Built features across the ASP.NET Core backend and the React frontend, as part of a small team",
+    ],
+    skills: ["ASP.NET Core", "EF Core", "SQL Server", "SignalR", "React", "TypeScript"],
+  },
+  {
+    company: "SKLoud",
+    role: "Full-Stack Developer",
+    location: "Remote",
+    summary:
+      "A youth civic platform. I built its polls, which hide any group with fewer than five answers.",
+    bullets: [
+      "Built admin onboarding with email verification, invitation campaigns and the feedback module",
+      "Worked across the Nuxt frontend and Laravel backend of a large codebase I didn't start",
+      "Reviewed teammates' code",
+    ],
+    skills: ["Laravel", "MySQL", "Nuxt", "Vue"],
+  },
+  {
+    company: "Diagnostics lab",
     role: "Backend Developer",
     type: "Freelance",
-    dates: "Mar 2025 — Dec 2025",
-    location: "Cebu, Philippines · Remote",
+    location: "Remote",
     summary:
-      "Built and maintained unified NestJS + PostgreSQL backend APIs serving a multi-platform lab result delivery system — React Native mobile app, Next.js web/admin portal, and an Electron desktop app — as part of a 3-person team.",
+      "The backend that carries a diagnostics lab's results to web, mobile and desktop, built in a team of three.",
     bullets: [
-      "Implemented authentication across all client platforms, including a custom license-based auth system restricting desktop API access to properly licensed installations",
-      "Containerized the backend with Docker and automated deployments via GitHub Actions, deploying to a VPS with Docker Swarm/Stack for scalable infrastructure",
-      "Built the Electron app's core feature: automatic cloud uploads triggered by adding lab results to a watched local folder",
-      "Contributed UI updates and fixes across the React web portal, React Native mobile app, and Electron desktop client",
+      "Built sign-in for every client, including licenses that limit the desktop API to approved installations",
+      "Built the desktop app's automatic upload: drop a result into a watched folder and it goes to the cloud",
+      "Packaged the backend with Docker and automated its deployment with GitHub Actions",
     ],
     skills: ["NestJS", "PostgreSQL", "Docker", "GitHub Actions", "React Native", "Electron"],
+  },
+  {
+    company: "Water district",
+    role: "Full-Stack Developer",
+    type: "Freelance",
+    location: "Remote",
+    summary: "Queueing and appointments across several branches.",
+    bullets: [
+      "Built backend modules for branches, slot scheduling and analytics, with cron jobs that process queues",
+      "Added role-based access control for admin operations",
+      "Built admin dashboard views, public pages and QR-code tickets",
+    ],
+    skills: ["NestJS", "MikroORM", "MySQL", "Redis", "Next.js"],
   },
 ]
 
@@ -162,25 +157,58 @@ export type Project = {
   tech: string[]
 }
 
+// Same lead projects, in the same order, as the scenes on lrnzo.space; the
+// smaller open-source ones follow. The CV prints only the tagline.
 export const projects: Project[] = [
+  {
+    name: "finance_engine",
+    tagline:
+      "A finance engine that checks every bank statement against its own totals. If a row disagrees, it stops and asks. Used by two people, one of them me.",
+    bullets: [
+      "Append-only double-entry ledger: a correction is a new entry, never an edit",
+      "Claude can read, categorise and log expenses, but can't import statements or set balances",
+      "Android app that picks up payment notifications, even offline, and syncs them later",
+    ],
+    tech: ["Rust", "SQLite", "Kotlin", "MCP"],
+  },
+  {
+    name: "Faculytics 2.0",
+    tagline:
+      "Turns student feedback in Cebuano, Tagalog and English into sentiment, themes and recommended actions. A team thesis project: I built most of the API, and a teammate trained the sentiment model.",
+    bullets: [
+      "Large runs outlasted the workers' 90-second limit, so we split them: the API queues the chunks, workers read them, and each one is counted back in",
+      "Our research dataset held 12,297 comments",
+      "First place in podium and poster presentation, and Best Presenter, at UC CCS Research Congress 2026",
+    ],
+    tech: ["NestJS", "PostgreSQL", "pgvector", "BullMQ", "Redis", "Python"],
+  },
+  {
+    name: "Cockpit",
+    tagline:
+      "Starts, stops and watches coding sessions on my computers from a phone. A session shows as up only when it really is.",
+    bullets: [
+      "A remote that can't be a shell: it knows a fixed set of actions and takes no commands",
+      "Each computer dials out to the hub, so it needs no open port",
+    ],
+    tech: ["Bun", "TypeScript", "tmux", "Tailscale", "React"],
+  },
   {
     name: "leettui",
     dates: "May 2026 — Present",
     url: "github.com/y4nder/leettui",
     tagline:
-      "Terminal UI for solving LeetCode problems end-to-end — browse, solve, run, and submit — without leaving the terminal.",
+      "Browse, solve and submit LeetCode problems from the terminal, and test your answer offline in six languages.",
     bullets: [
-      "Built using Bun and React (via OpenTUI)",
-      "Local SQLite storage (Drizzle ORM) and a per-language offline test harness (Rust, C#, Java, Python, etc.) that runs example cases without hitting LeetCode's API",
-      "Cross-platform (Linux/macOS/Windows) self-updating release binaries with a compressed-download install/update pipeline",
-      "Git-integrated solution versioning — one-key local git UI plus GitHub backup/restore for syncing across machines",
+      "Offline tests in Python, JavaScript, TypeScript, Java, C# and Rust, without calling LeetCode",
+      "Self-contained release binaries for Linux, macOS and Windows",
+      "Solutions kept in Git, with backup and restore through GitHub",
     ],
-    tech: ["Bun", "React", "TypeScript", "SQLite", "Drizzle ORM"],
+    tech: ["Bun", "OpenTUI", "React", "SQLite", "Drizzle ORM"],
   },
   {
     name: "ssh_portfolio",
     dates: "Jul 2026 — Present",
-    url: "github.com/y4nder",
+    url: "github.com/y4nder/ssh.lrnzo.space",
     tagline: "This thing you're looking at — a TUI portfolio served over SSH.",
     bullets: [
       "SSH server (ssh2) rendering a React app straight to your terminal via OpenTUI",
@@ -219,15 +247,6 @@ export const projects: Project[] = [
       "Self-directed exercise in instruction encoding, memory modeling, and idiomatic Rust abstractions",
     ],
     tech: ["Rust"],
-  },
-  {
-    name: "Faculytics 2.0",
-    tagline:
-      "Data mining platform for faculty feedback analysis, generating actionable insights and recommendations — award-winning research project.",
-    bullets: [
-      "1st place podium presentation, 1st place poster presentation, and Best Presenter at UC CCS Research Congress 2026",
-    ],
-    tech: ["NestJS", "PostgreSQL", "pgvector", "Redis", "Docker"],
   },
 ]
 

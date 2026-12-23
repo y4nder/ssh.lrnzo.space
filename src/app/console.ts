@@ -424,7 +424,7 @@ const COMMANDS: Command[] = [
     summary: "where i've worked",
     run: () => ({
       lines: experience.map(
-        (e) => ({ text: `${e.company} — ${e.role} (${e.dates})` }) as OutLine,
+        (e) => ({ text: `${e.company} — ${e.role}${e.dates ? ` (${e.dates})` : ""}` }) as OutLine,
       ),
     }),
   },

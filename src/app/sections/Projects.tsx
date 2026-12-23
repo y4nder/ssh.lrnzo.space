@@ -34,7 +34,7 @@ export function Projects({
   const { lines: fitted, hidden } = fitLines(
     paragraphs,
     contentWidth - 2,
-    Math.max(1, detailRows - 4),
+    Math.max(1, detailRows - (meta ? 4 : 3)),
   )
   const { lines: typed, activeLine } = useTypewriter(fitted, selected)
 
@@ -71,9 +71,11 @@ export function Projects({
           </span>
           <span fg={theme.accent}>.END</span>
         </text>
-        <text flexShrink={0} fg={theme.dim}>
-          {meta.toUpperCase()}
-        </text>
+        {meta ? (
+          <text flexShrink={0} fg={theme.dim}>
+            {meta.toUpperCase()}
+          </text>
+        ) : null}
         <text flexShrink={0}> </text>
         {fitted.map((line, i) => {
           const t = typed[i] ?? ""

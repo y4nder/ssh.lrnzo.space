@@ -61,7 +61,7 @@ export function Experience({
                 {e.role.toUpperCase()} — {e.company.toUpperCase()}
               </text>
               <text flexShrink={0} fg={isSelected ? theme.barFg : theme.dim}>
-                {e.dates.toUpperCase()}{" "}
+                {(e.dates ?? "").toUpperCase()}{" "}
               </text>
             </>
           )
