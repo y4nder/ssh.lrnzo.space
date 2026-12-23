@@ -82,7 +82,7 @@ export function buildResumeLines(width: number): ResumeLine[] {
   heading("Experience")
   experience.forEach((entry, i) => {
     if (i > 0) blank()
-    lines.push({ kind: "split", left: entry.company, right: entry.dates })
+    lines.push({ kind: "split", left: entry.company, right: entry.dates ?? "" })
     text(entry.type ? `${entry.role} · ${entry.type}` : entry.role)
     if (entry.summary) text(entry.summary, true)
     for (const item of entry.bullets) bullet(item)
