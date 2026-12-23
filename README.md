@@ -105,10 +105,10 @@ bun run typecheck
 | Variable | Default | Notes |
 | --- | --- | --- |
 | `PORT` / `BIND` | `2222` / `0.0.0.0` | listener |
-| `HOST_KEY_PATH` | `keys/host_key` | must be uid 1000 in the container |
+| `HOST_KEY_PATH` | `keys/host_key` | must be uid 1000 in the container; also keys the visitor hashes, so rotating it resets who counts as unique |
 | `MAX_SESSIONS` | `30` | concurrent SSH sessions |
 | `IDLE_TIMEOUT_MS` | — | disconnect idle sessions |
-| `DB_PATH` | `data/portfolio.db` | visitor counter + guestbook |
+| `DB_PATH` | `data/portfolio.db` | visitor counter + guestbook; IPs are stored only as keyed hashes |
 | `GUESTBOOK_RATE_MIN` | `10` | minutes between entries per IP |
 | `NOWPLAYING_URL` | `https://api.lrnzo.space/v1/now-playing` | **set to `""` to disable the readout** |
 | `NOWPLAYING_FIXTURE` | — | a `/now-playing` payload as JSON: publishes once, never polls |
